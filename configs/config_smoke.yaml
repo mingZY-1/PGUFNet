@@ -1,0 +1,48 @@
+# PGUFNet v3.0 烟雾测试配置（快速验证 pipeline，CPU 可跑）
+
+data:
+  root: 'F:\low_light\data'
+  train_datasets: ['lolv1']        # 只用 LOLv1 加载快
+  val_datasets:   ['lolv1']
+  patch_size: 128                  # 小 patch 省显存/内存
+  num_workers: 0                   # Windows 多进程兼容
+  augment: false
+
+model:
+  K: 1                             # 单步展开省内存
+  j_channels: 16
+  l_channels: 8
+  alpha: 0.5
+  beta: 0.5
+
+train:
+  batch_size: 1
+  epochs: 2
+  lr: 2.0e-4
+  weight_decay: 1.0e-4
+  grad_clip_norm: 1.0
+  mixed_precision: false
+
+loss:
+  rec: 1.0
+  perc: 0.0
+  ssim: 0.10
+  retinex: 0.50
+  inter: 0.30
+  admm: 0.01
+  use_perceptual: false            # 关闭 VGG 省时间
+
+val:
+  interval_epochs: 1
+  save_visualization: false
+
+checkpoint:
+  save_dir: 'checkpoints/smoke'
+  save_best: true
+  save_latest: true
+  save_interval_epochs: 100        # 不触发定期备份
+
+log:
+  print_interval_steps: 10
+  tensorboard: false
+  log_dir: 'results/smoke'

@@ -1,0 +1,4 @@
+=== A4 (w/o Edge) ===
+LOLv1   : PSNR 9.01, SSIM 0.397, LPIPS 0.595  [retrained, mixed dataset]
+LOLv2-r : PSNR 7.32, SSIM 0.311, LPIPS 0.697  [retrained, mixed dataset]
+LOLv2-s : PSNR 11.91, SSIM 0.636, LPIPS 0.341  [retrained, mixed dataset]

@@ -1,0 +1,14 @@
+# PGUFNet v3.0 依赖清单
+# 安装: pip install -r requirements.txt
+#
+# mamba-ssm 仅支持 Linux + CUDA，Windows 本机调试时跳过即可。
+# 安装方式: pip install mamba-ssm  （需要 CUDA 11.8+ 和 gcc）
+
+torch>=2.0.0
+torchvision>=0.15.0
+numpy>=1.24.0
+opencv-python>=4.8.0
+pyyaml>=6.0
+
+# Linux + CUDA 环境额外安装（Windows 可选）
+# mamba-ssm>=2.0.0

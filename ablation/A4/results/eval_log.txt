@@ -1,0 +1,77 @@
+/media/admin12345/1c23eeb1-209a-4190-bd8b-dcd5c0596efd/zhumingyi/low_light/code/evaluate.py:184: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  ckpt = torch.load(ckpt_path, map_location=device)
+/home/admin12345/anaconda3/envs/lsmamba/lib/python3.10/site-packages/torchvision/models/_utils.py:208: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+/home/admin12345/anaconda3/envs/lsmamba/lib/python3.10/site-packages/torchvision/models/_utils.py:223: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=AlexNet_Weights.IMAGENET1K_V1`. You can also use `weights=AlexNet_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+/home/admin12345/anaconda3/envs/lsmamba/lib/python3.10/site-packages/lpips/lpips.py:107: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  self.load_state_dict(torch.load(model_path, map_location='cpu'), strict=False)
+[设备] cuda
+[检查点] /media/admin12345/1c23eeb1-209a-4190-bd8b-dcd5c0596efd/zhumingyi/low_light/code/baseline/ablation/A4/checkpoints/best.pth
+         epoch=99  best_psnr=4.9223  K=3  j_ch=48  l_ch=32
+[LPIPS] 已加载 (AlexNet)
+[数据根目录] /media/admin12345/1c23eeb1-209a-4190-bd8b-dcd5c0596efd/zhumingyi/low_light/data
+[评估模式] 整图
+[数据集] ['lolv1', 'lolv2_real', 'lolv2_synthetic']
+[保存图片] /media/admin12345/1c23eeb1-209a-4190-bd8b-dcd5c0596efd/zhumingyi/low_light/code/baseline/ablation/A4/results
+
+── lolv1 ──
+    [005/15] 22: PSNR=10.31 dB  SSIM=0.5199  LPIPS=0.5426  59ms
+    [010/15] 665: PSNR=9.11 dB  SSIM=0.2852  LPIPS=0.7837  60ms
+    [015/15] 79: PSNR=12.13 dB  SSIM=0.5377  LPIPS=0.5323  59ms
+
+── lolv2_real ──
+    [005/100] 00694: PSNR=9.05 dB  SSIM=0.4173  LPIPS=0.5356  60ms
+    [010/100] 00699: PSNR=7.94 dB  SSIM=0.2310  LPIPS=0.8770  58ms
+    [015/100] 00704: PSNR=10.59 dB  SSIM=0.3532  LPIPS=0.7796  58ms
+    [020/100] 00709: PSNR=7.41 dB  SSIM=0.3363  LPIPS=0.6818  57ms
+    [025/100] 00714: PSNR=8.48 dB  SSIM=0.3637  LPIPS=0.4647  58ms
+    [030/100] 00719: PSNR=6.89 dB  SSIM=0.4277  LPIPS=0.5153  58ms
+    [035/100] 00724: PSNR=5.89 dB  SSIM=0.2174  LPIPS=0.7072  58ms
+    [040/100] 00729: PSNR=5.82 dB  SSIM=0.4526  LPIPS=0.5283  58ms
+    [045/100] 00734: PSNR=6.48 dB  SSIM=0.4387  LPIPS=0.5191  58ms
+    [050/100] 00739: PSNR=8.30 dB  SSIM=0.3205  LPIPS=0.8025  58ms
+    [055/100] 00744: PSNR=6.82 dB  SSIM=0.3458  LPIPS=0.6078  58ms
+    [060/100] 00749: PSNR=6.24 dB  SSIM=0.2823  LPIPS=0.7122  58ms
+    [065/100] 00754: PSNR=5.48 dB  SSIM=0.2033  LPIPS=0.9399  58ms
+    [070/100] 00759: PSNR=5.87 dB  SSIM=0.3376  LPIPS=0.6228  58ms
+    [075/100] 00764: PSNR=4.56 dB  SSIM=0.1847  LPIPS=0.9021  58ms
+    [080/100] 00769: PSNR=5.48 dB  SSIM=0.1233  LPIPS=1.0032  58ms
+    [085/100] 00774: PSNR=7.90 dB  SSIM=0.1988  LPIPS=0.9378  58ms
+    [090/100] 00779: PSNR=5.29 dB  SSIM=0.2257  LPIPS=0.7890  58ms
+    [095/100] 00784: PSNR=9.39 dB  SSIM=0.3103  LPIPS=0.7115  59ms
+    [100/100] 00789: PSNR=6.68 dB  SSIM=0.1679  LPIPS=0.9675  58ms
+
+── lolv2_synthetic ──
+    [005/100] r01170470t: PSNR=14.88 dB  SSIM=0.7569  LPIPS=0.2557  37ms
+    [010/100] r02354285t: PSNR=14.78 dB  SSIM=0.6617  LPIPS=0.3086  37ms
+    [015/100] r0341853dt: PSNR=13.60 dB  SSIM=0.6662  LPIPS=0.3488  37ms
+    [020/100] r05772356t: PSNR=17.20 dB  SSIM=0.7802  LPIPS=0.3250  37ms
+    [025/100] r0703243bt: PSNR=12.91 dB  SSIM=0.6742  LPIPS=0.3575  37ms
+    [030/100] r0773471dt: PSNR=9.45 dB  SSIM=0.5069  LPIPS=0.3498  37ms
+    [035/100] r084889d5t: PSNR=13.30 dB  SSIM=0.7775  LPIPS=0.2730  39ms
+    [040/100] r09245347t: PSNR=8.64 dB  SSIM=0.2810  LPIPS=0.4471  39ms
+    [045/100] r097555c4t: PSNR=13.43 dB  SSIM=0.8088  LPIPS=0.2621  39ms
+    [050/100] r10940798t: PSNR=18.16 dB  SSIM=0.8374  LPIPS=0.2400  37ms
+    [055/100] r12133015t: PSNR=13.55 dB  SSIM=0.6156  LPIPS=0.4040  36ms
+    [060/100] r1301676dt: PSNR=15.33 dB  SSIM=0.6302  LPIPS=0.3031  37ms
+    [065/100] r13928401t: PSNR=9.29 dB  SSIM=0.5992  LPIPS=0.2984  37ms
+    [070/100] r142787e2t: PSNR=8.53 dB  SSIM=0.6217  LPIPS=0.4128  37ms
+    [075/100] r150058a4t: PSNR=13.65 dB  SSIM=0.6619  LPIPS=0.3115  37ms
+    [080/100] r163967d4t: PSNR=6.08 dB  SSIM=0.5666  LPIPS=0.3886  37ms
+    [085/100] r1683028at: PSNR=14.12 dB  SSIM=0.6704  LPIPS=0.2942  37ms
+    [090/100] r1824034et: PSNR=12.39 dB  SSIM=0.7045  LPIPS=0.3743  37ms
+    [095/100] r18990432t: PSNR=11.87 dB  SSIM=0.6917  LPIPS=0.2530  37ms
+    [100/100] r197770adt: PSNR=15.52 dB  SSIM=0.5714  LPIPS=0.3641  36ms
+
+──────────────────────────────────────────────────────────────────────────────
+数据集                     样本数  PSNR (dB)     SSIM     LPIPS     ms/张
+──────────────────────────────────────────────────────────────────────────────
+lolv1                    15     9.0073   0.3969    0.5950      72ms
+lolv2_real              100     7.3200   0.3113    0.6966      58ms
+lolv2_synthetic         100    11.9133   0.6365    0.3405      37ms
+──────────────────────────────────────────────────────────────────────────────
+全部平均                    215     9.5741   0.4685    0.5239
+──────────────────────────────────────────────────────────────────────────────
+
+[注] LPIPS 越低越好 (基于 AlexNet 深度特征的感知距离)

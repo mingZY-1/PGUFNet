@@ -1,0 +1,4 @@
+=== A2 (w/o RG-Mamba) ===
+LOLv1   : PSNR 9.47, SSIM 0.411, LPIPS 0.532  [retrained, mixed dataset]
+LOLv2-r : PSNR 7.62, SSIM 0.328, LPIPS 0.633  [retrained, mixed dataset]
+LOLv2-s : PSNR 12.26, SSIM 0.671, LPIPS 0.296  [retrained, mixed dataset]

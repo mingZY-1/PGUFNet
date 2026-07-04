@@ -1,0 +1,4 @@
+=== A5 (w/o Iter-T) ===
+LOLv1   : PSNR 10.12, SSIM 0.395, LPIPS 0.515  [retrained, mixed dataset]
+LOLv2-r : PSNR 8.41, SSIM 0.313, LPIPS 0.597  [retrained, mixed dataset]
+LOLv2-s : PSNR 12.55, SSIM 0.655, LPIPS 0.319  [retrained, mixed dataset]

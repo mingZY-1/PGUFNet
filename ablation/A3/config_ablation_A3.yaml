@@ -1,0 +1,52 @@
+# A3 消融配置 — 去掉 Innov.2（Physical Constraint Layer）
+
+data:
+  root: '/media/admin12345/1c23eeb1-209a-4190-bd8b-dcd5c0596efd/zhumingyi/low_light/data'
+  train_datasets: ['lolv1', 'lolv2_real', 'lolv2_synthetic']
+  val_datasets:   ['lolv1']
+  patch_size: 256
+  num_workers: 4
+  augment: true
+
+model:
+  K: 3
+  j_channels: 48
+  l_channels: 32
+  alpha: 0.5
+  beta: 0.5
+
+train:
+  batch_size: 4
+  epochs: 200
+  lr: 2.0e-4
+  weight_decay: 1.0e-4
+  grad_clip_norm: 1.0
+  mixed_precision: true
+
+loss:
+  rec: 1.0
+  perc: 0.05
+  ssim: 0.10
+  retinex: 0.50
+  inter: 0.30
+  admm: 0.01
+  use_perceptual: true
+
+ablation:
+  name: 'A3'
+  disable_pcl: true
+
+val:
+  interval_epochs: 10
+  save_visualization: false
+
+checkpoint:
+  save_dir: '/media/admin12345/1c23eeb1-209a-4190-bd8b-dcd5c0596efd/zhumingyi/low_light/baseline/ablation/A3/checkpoints'
+  save_best: true
+  save_latest: true
+  save_interval_epochs: 50
+
+log:
+  print_interval_steps: 100
+  tensorboard: false
+  log_dir: '/media/admin12345/1c23eeb1-209a-4190-bd8b-dcd5c0596efd/zhumingyi/low_light/baseline/ablation/A3/logs'

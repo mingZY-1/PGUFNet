@@ -1,0 +1,10 @@
+#!/bin/bash
+CODE_DIR="/media/admin12345/1c23eeb1-209a-4190-bd8b-dcd5c0596efd/zhumingyi/low_light/code"
+ABL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+BACKUP_DIR="$ABL_DIR/backup"
+mkdir -p "$BACKUP_DIR"
+mkdir -p "$ABL_DIR/logs"
+mkdir -p "$ABL_DIR/checkpoints"
+cp "$CODE_DIR/losses/total_loss.py" "$BACKUP_DIR/total_loss.py.orig"
+cp "$ABL_DIR/total_loss.py"         "$CODE_DIR/losses/total_loss.py"
+echo "Patched: A4 applied to code/"
