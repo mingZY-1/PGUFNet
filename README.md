@@ -1,199 +1,222 @@
-# PGUFNet v3.0 — 基于物理引导展开的低光照图像增强
+# PGUFNet — Physics-Guided Unfolding Framework for Low-Light Image Enhancement
 
-## 项目简介
+Official implementation of **PGUFNet (Physics-Guided Unfolding Framework Network)**, a physics-guided deep unfolding framework for low-light image enhancement.
 
-PGUFNet（Physics-Guided Unfolding Framework Network）是一个面向低光照图像增强的深度学习框架。
-核心思路是将 Retinex 分解理论与 ADMM 优化算法展开为 K 步可训练网络，每一步对应一个物理意义明确的子问题求解，同时嵌入深度神经网络模块学习数据驱动的先验。
+PGUFNet minimises a jointly convex Retinex variational energy via ADMM, unrolled into **K=3** shallow unfolding stages. Rather than appending physical priors at the network boundary, PGUFNet embeds them into the computational core: the Mamba state-transition parameters are conditioned on the illumination map, a Physical Constraint Layer anchors each reflectance estimate to the Retinex baseline, an edge-guided term suppresses halo artefacts at reflectance boundaries, and a spatially adaptive guidance weight is recomputed at every stage.
 
-支持数据集：LOLv1 / LOLv2-real / LOLv2-synthetic 混合训练。
-
----
-
-## 四大创新点
-
-**★ 创新 1：Retinex-guided Mamba SSM**
-在 J-Block 和 L-Block 中引入 Mamba 状态空间模型（SSM），并以 Retinex 分解的照明图作为全局上下文引导，使 SSM 的选择性扫描感知光照分布，改善长程依赖建模。
-
-**★ 创新 2：物理约束嵌入层（PCL）**
-J-Block 末端加入 Physical Constraint Layer，将 Retinex 约束 `I = J × L` 直接嵌入网络结构，确保每步输出在物理上自洽，而非仅靠损失函数隐式约束。
-
-**★ 创新 3：边缘引导照明平滑正则**
-在能量函数中引入边缘掩码 `M_edge` 对照明梯度加权，平滑区域强制光滑、边缘区域放宽约束，避免传统 TV 正则在边缘处的过度平滑。对应 ADMM 的 e 子问题通过软阈值求解。
-
-**★ 创新 4：迭代自适应引导权重 T⁽ᵏ⁾**
-在各展开步之间，用分数阶梯度算子动态计算引导权重矩阵 T⁽ᵏ⁾，使得暗区和纹理区的更新步长自适应调整，逐步收敛至高质量增强结果。
+Trained on a mix of **LOLv1 / LOLv2-real / LOLv2-synthetic** (2074 pairs) and evaluated on each dataset's dedicated test split.
 
 ---
 
-## 项目结构
+## Highlights
+
+**1. Retinex-Guided Mamba SSM.** The Mamba selective SSM parameters (∆t, Bt, Ct) are conditioned jointly on image features and the illumination map at the **state-transition core**, rather than at the feature-selection periphery as in prior Mamba-based LLIE methods. This lets integration time-scales adapt to the local signal-to-noise ratio. The illumination-guided SSM is proven spectrally stable.
+
+**2. Physical Constraint Layer (PCL).** The Retinex constraint `I = J ⊙ L` is embedded structurally at the output of J-Block: each reflectance estimate decomposes into a Retinex baseline plus a bounded learned correction, guaranteeing a physically valid fallback under network uncertainty.
+
+**3. Edge-Guided Regularisation.** A precomputed soft edge mask penalises illumination gradients at reflectance boundaries, suppressing halo artefacts. Solved via soft-thresholding in the ADMM auxiliary (e) subproblem; the fractional-order gradient avoids the staircase artefacts of integer-order TV.
+
+**4. Iterative Adaptive Guidance Weight T⁽ᵏ⁾.** The spatially adaptive guidance weight is recomputed from the progressively refined illumination at every unfolding stage — an operation made affordable by the shallow K=3 design and prohibitive at the large K of traditional ADMM.
+
+The underlying energy is shown to be **jointly convex** and the illumination-guided SSM **spectrally stable** (see the paper for proofs).
+
+---
+
+## Results
+
+Quantitative comparison on three LLIE benchmarks (all baselines re-evaluated under an identical pipeline). **Bold** = best per column.
+
+| Method | LOLv1 PSNR / SSIM / LPIPS | LOLv2-real PSNR / SSIM / LPIPS | LOLv2-syn PSNR / SSIM / LPIPS | Params (M) |
+|---|---|---|---|---|
+| URetinex-Net   | N/A | 21.09 / **0.858** / 0.100 | 18.25 / 0.821 / 0.196 | 0.36 |
+| SNR-Net        | 21.67 / 0.731 / 0.281 | 21.48 / 0.848 / 0.157 | 24.14 / 0.927 / 0.056 | 4.01 |
+| Retinexformer  | **25.07** / **0.844** / 0.132 | 22.79 / 0.838 / 0.171 | 25.65 / 0.929 / 0.059 | 1.61 |
+| RetinexMamba   | 24.01 / 0.824 / 0.147 | 22.48 / 0.843 / 0.174 | 25.86 / 0.934 / 0.055 | 24.0 |
+| MambaLLIE      | N/A | 22.97 / 0.843 / 0.169 | 25.85 / **0.939** / **0.049** | 2.28 |
+| **PGUFNet (Ours)** | 22.21 / 0.812 / **0.113** | **24.65** / 0.824 / **0.095** | 22.88 / 0.920 / 0.061 | 11.8 |
+
+PGUFNet attains the **best PSNR (24.65 dB)** and **best LPIPS (0.095)** on LOLv2-real, and the **leading LPIPS** on LOLv1. Full analysis, ablations, and qualitative comparisons are in the paper.
+
+---
+
+## Pretrained Weights
+
+Weights are **not** stored in the Git repository (each checkpoint is ~140 MB). Download them from the [**Releases**](https://github.com/mingZY-1/PGUFNet/releases) page and place `best.pth` under `checkpoints/`:
 
 ```
-F:\low_light\code\
-├── train.py                     # 训练入口
-├── evaluate.py                  # 评估入口
-├── configs\
-│   ├── config.yaml              # 完整训练配置
-│   └── config_smoke.yaml        # 快速烟雾测试配置
-├── networks\
-│   ├── pguf_net.py              # PGUFNet 主网络（K=3 Deep Unfolding）
-│   ├── j_block.py               # JBlock + PCL（创新 2）
-│   ├── l_block.py               # LBlock
-│   └── retinex_mamba.py         # RetinexGuidedMambaBlock（创新 1）
-├── modules\
-│   ├── fractional_grad.py       # 分数阶梯度算子
-│   ├── shrink.py                # 软阈值收缩
-│   ├── adaptive_T.py            # 迭代自适应权重（创新 4）
-│   ├── lsmamba_block.py         # LS-Mamba 基础块
-│   └── radial_lsconv.py         # 径向卷积模块
-├── losses\
-│   └── total_loss.py            # TotalLoss（6 项加权损失）
-├── stage1_retinex\
-│   └── retinex.py               # RetinexDecomposerV3（粗分解 + 掩码提取）
-├── data\
-│   └── dataset.py               # LOLDatasetV3
-├── checkpoints\                 # 模型权重（训练后生成）
-└── results\                     # 日志、评估图片（训练后生成）
+checkpoints/
+└── best.pth
 ```
+
+Ablation checkpoints (A2 / A3 / A5) for reproducing the ablation study are also attached to the release.
 
 ---
 
-## 环境依赖
+## Installation
 
 ```
 Python  >= 3.10
 PyTorch >= 2.0.0
-CUDA    >= 11.8（GPU 训练必须；CPU 可调试但极慢）
+CUDA    >= 11.8   (required for GPU training; CPU works for debugging but is very slow)
 ```
 
-安装依赖：
-
 ```bash
+git clone https://github.com/mingZY-1/PGUFNet.git
+cd PGUFNet
 pip install -r requirements.txt
 ```
 
-> **mamba-ssm 说明**：仅在 Linux + CUDA 环境下可安装。Windows 本机调试时，
-> 网络会自动 fallback 到等效的纯 PyTorch 实现（性能略低，用于验证 pipeline）。
+> **Note on `mamba-ssm`.** The CUDA kernels only install on Linux + CUDA. On Windows, the code falls back to an equivalent pure-PyTorch implementation (slightly slower, intended for pipeline verification only).
 
 ---
 
-## 数据集准备
+## Dataset Preparation
 
-将 LOL 系列数据集按以下结构放置（`data.root` 对应 config 中的路径）：
+Download the LOL benchmarks and arrange them as follows, then set `data.root` in the config accordingly:
 
 ```
-F:\low_light\data\
-├── LOLv1\
-│   ├── Train\
-│   │   ├── input\      # 低光图（485 张）
-│   │   └── target\     # 正常光（485 张）
-│   └── Test\
-│       ├── input\      # 低光图（15 张）
-│       └── target\
-├── LOLv2\
-│   ├── Real_captured\
-│   │   ├── Train\
-│   │   │   ├── Low\
-│   │   │   └── Normal\
-│   │   └── Test\
-│   │       ├── Low\
-│   │       └── Normal\
-│   └── Synthetic\
-│       ├── Train\
-│       │   ├── Low\
-│       │   └── Normal\
-│       └── Test\
-│           ├── Low\
-│           └── Normal\
+<data_root>/
+├── LOLv1/
+│   ├── Train/  { input/ , target/ }      # 485 pairs
+│   └── Test/   { input/ , target/ }      # 15 pairs
+├── LOLv2/
+│   ├── Real_captured/
+│   │   ├── Train/ { Low/ , Normal/ }     # 689 pairs
+│   │   └── Test/  { Low/ , Normal/ }     # 100 pairs
+│   └── Synthetic/
+│       ├── Train/ { Low/ , Normal/ }     # 900 pairs
+│       └── Test/  { Low/ , Normal/ }     # 100 pairs
 ```
 
-文件名需严格对应（低光 / 正常光同名，扩展名相同）。
+Low-light and normal-light images must share the same filename and extension.
 
 ---
 
-## 训练
+## Training
 
-**烟雾测试**（2 epochs，CPU 可跑，约 2 分钟）：
+Smoke test (2 epochs, CPU-friendly):
 ```bash
 python train.py --config configs/config_smoke.yaml
 ```
 
-**完整训练**（100 epochs，需 GPU）：
+Full training (needs GPU):
 ```bash
 python train.py --config configs/config.yaml
 ```
 
-**从检查点恢复**：
+Resume from a checkpoint:
 ```bash
 python train.py --config configs/config.yaml --resume checkpoints/latest.pth
 ```
 
-训练产物：
-- `checkpoints/best.pth`    — 验证集 PSNR 最高的权重
-- `checkpoints/latest.pth`  — 最新一轮权重
-- `checkpoints/epoch_XXXX.pth` — 每 20 epoch 定期备份
+Training artefacts:
+- `checkpoints/best.pth` — highest validation PSNR
+- `checkpoints/latest.pth` — most recent epoch
+- `checkpoints/epoch_XXXX.pth` — periodic backups
+
+Training config used for the paper: AdamW, initial LR 2e-4 (cosine to 2e-6) over 200 epochs, batch size 4, 256×256 random crops, gradient clipping 1.0, mixed precision disabled for numerical stability of the ADMM penalty terms.
 
 ---
 
-## 评估
+## Evaluation
 
-**在三个测试集上评估（默认 256×256 中心裁剪）**：
-```bash
-python evaluate.py --checkpoint checkpoints/best.pth
-```
-
-**整图评估（保留原始分辨率）**：
+Evaluate on all three test splits (full-resolution, matching the paper):
 ```bash
 python evaluate.py --checkpoint checkpoints/best.pth --full_res
 ```
 
-**指定数据集 + 保存增强图片**：
+Specify datasets and save enhanced images:
 ```bash
 python evaluate.py --checkpoint checkpoints/best.pth \
                    --datasets lolv1 lolv2_real \
                    --save_images results/eval_images
 ```
 
-输出格式示例：
+We report PSNR (↑), SSIM (↑), and LPIPS (↓), the last being the official metric of the NTIRE 2024 LLIE Challenge.
+
+---
+
+## Reproducing the Ablation Study
+
+The `ablation/` directory contains configs, patch scripts, logs, and results for the five ablation variants (A1–A5) reported in the paper. Each variant disables one physical component:
+
+| Cfg | RG-Mamba | PCL | Edge Guide | Adaptive T⁽ᵏ⁾ |
+|-----|:---:|:---:|:---:|:---:|
+| A1 (full) | ✓ | ✓ | ✓ | ✓ |
+| A2 | ✗ | ✓ | ✓ | ✓ |
+| A3 | ✓ | ✗ | ✓ | ✓ |
+| A4 | ✓ | ✓ | ✗ | ✓ |
+| A5 | ✓ | ✓ | ✓ | ✗ |
+
+Per-variant training/evaluation logs are under `ablation/A*/logs/` and `ablation/A*/results/`; the corresponding checkpoints are in the Releases page.
+
+---
+
+## Project Structure
+
 ```
-──────────────────────────────────────────────────────────────
-数据集                 样本数  PSNR (dB)     SSIM     ms/张
-──────────────────────────────────────────────────────────────
-lolv1                    15    23.6500   0.8712      18ms
-lolv2_real              100    22.1300   0.8490      21ms
-lolv2_synthetic         200    24.3100   0.9010      19ms
-──────────────────────────────────────────────────────────────
-全部平均                315    23.4800   0.8820
-──────────────────────────────────────────────────────────────
+PGUFNet/
+├── train.py                     # training entry
+├── evaluate.py                  # evaluation entry
+├── configs/
+│   ├── config.yaml              # full training config
+│   └── config_smoke.yaml        # quick smoke-test config
+├── networks/
+│   ├── pguf_net.py              # PGUFNet main network (K=3 deep unfolding)
+│   ├── j_block.py               # J-Block + PCL
+│   ├── l_block.py               # L-Block
+│   └── retinex_mamba.py         # Retinex-Guided Mamba block
+├── modules/
+│   ├── fractional_grad.py       # fractional-order gradient operator
+│   ├── shrink.py                # soft-threshold shrinkage
+│   ├── adaptive_T.py            # iterative adaptive weight T⁽ᵏ⁾
+│   ├── lsmamba_block.py         # LS-Mamba base block
+│   └── radial_lsconv.py         # radial convolution module
+├── losses/
+│   └── total_loss.py            # composite loss (6 weighted terms)
+├── stage1_retinex/
+│   └── retinex.py               # training-free Retinex decomposition (Stage 0)
+├── data/
+│   └── dataset.py               # LOL dataset loader
+├── ablation/                    # ablation variants A2–A5 (configs, logs, results)
+├── checkpoints/                 # weights (download from Releases)
+└── results/                     # logs and evaluation outputs
 ```
 
 ---
 
-## 跨平台部署（Windows → Ubuntu）
+## Deployment (Windows → Linux)
 
-只需修改 `configs/config.yaml` 中的一行：
+Change one line in `configs/config.yaml`:
 
 ```yaml
 data:
-  # root: 'F:\low_light\data'   # Windows（注释掉）
-  root: '/mnt/data/lol'         # Ubuntu 服务器（取消注释）
+  root: '/path/to/your/lol/data'
 ```
 
-同时建议在 Ubuntu 上开启混合精度以加速训练：
+On Linux you may enable mixed precision to speed up training, but note the paper used FP32 for ADMM numerical stability:
 
 ```yaml
 train:
   mixed_precision: true
 ```
 
-其余配置无需改动。
+---
+
+## Citation
+
+If you find this work useful, please cite:
+
+```bibtex
+@article{zhu2025pgufnet,
+  title   = {PGUFNet: Physics-Guided Unfolding Framework for Low-Light Image Enhancement},
+  author  = {Zhu, Mingyi},
+  year    = {2025}
+}
+```
 
 ---
 
-## 引用 / License
+## License
 
-本项目用于学术研究，代码仅供学习参考。
-
-如引用本工作，请注明：
-> PGUFNet v3.0: Physics-Guided Unfolding Framework for Low-Light Image Enhancement, 2025.
-
-License: MIT
+Released under the [MIT License](LICENSE). For academic research use.
